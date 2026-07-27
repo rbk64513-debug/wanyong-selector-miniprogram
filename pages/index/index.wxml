@@ -1,0 +1,165 @@
+<view class="page">
+
+  <!-- 头部 -->
+  <view class="header">
+    <view class="badge">🎲 专治选择困难症 · 纠结终结者</view>
+    <view class="title">万用选择器</view>
+    <view class="subtitle">吃什么、穿什么、去哪玩、先做哪件事……把纠结交给运气，把精力留给行动</view>
+  </view>
+
+  <!-- 场景选择（横向滚动） -->
+  <scroll-view scroll-x enhanced show-scrollbar="{{false}}" class="scene-scroll">
+    <view class="scene-row">
+      <view
+        wx:for="{{scenes}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="selectScene"
+        class="scene-chip {{item.id === activeSceneId ? 'scene-chip-active' : ''}}"
+      >
+        <text class="scene-chip-icon">{{item.icon}}</text>
+        <text class="scene-chip-name">{{item.name}}</text>
+      </view>
+      <view class="scene-chip scene-chip-add" bindtap="openCreate">
+        <text class="scene-chip-icon">＋</text>
+        <text class="scene-chip-name">自定义</text>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 决策机 -->
+  <view class="card machine">
+    <view class="machine-caption">当前场景</view>
+    <view class="machine-title">{{sceneIcon}} {{sceneName}}</view>
+
+    <view class="display {{rolling ? 'display-rolling' : ''}} {{results.length && !rolling ? 'display-done' : ''}}">
+      <text class="display-text {{!rolling && results.length ? 'pop' : ''}} {{!rolling && !results.length ? 'display-idle' : ''}}">
+        {{!rolling && results.length ? sceneIcon + ' ' + displayLabel : displayLabel}}
+      </text>
+    </view>
+
+    <!-- 连抽 / 排序结果列表 -->
+    <view class="result-list" wx:if="{{!rolling && results.length > 1}}">
+      <view class="result-item" wx:for="{{results}}" wx:key="*this">
+        <text class="rank {{index === 0 ? 'rank-top' : index === 1 ? 'rank-2' : index === 2 ? 'rank-3' : ''}}">{{index + 1}}</text>
+        <text class="result-label {{index === 0 ? 'result-label-top' : ''}}">{{item}}</text>
+        <text wx:if="{{mode === 'sort' && index === 0}}" class="crown">👑 先做它</text>
+      </view>
+    </view>
+
+    <!-- 模式切换 -->
+    <view class="mode-row">
+      <view
+        wx:for="{{modes}}"
+        wx:key="key"
+        data-mode="{{item.key}}"
+        bindtap="setMode"
+        class="mode-btn {{mode === item.key ? 'mode-btn-active' : ''}}"
+      >{{item.label}}</view>
+    </view>
+
+    <!-- 连抽数量 -->
+    <view class="multi-row" wx:if="{{mode === 'multi'}}">
+      <text class="multi-label">抽取数量</text>
+      <view
+        wx:for="{{multiChoices}}"
+        wx:key="*this"
+        data-n="{{item}}"
+        bindtap="setMultiCount"
+        class="multi-btn {{multiCount === item ? 'multi-btn-active' : ''}} {{item > enabledCount ? 'multi-btn-disabled' : ''}}"
+      >{{item}}</view>
+    </view>
+
+    <button class="draw-btn" bindtap="draw" disabled="{{rolling || enabledCount === 0}}" hover-class="draw-btn-hover">
+      {{rolling ? '天选之中…' : enabledCount === 0 ? '请先启用选项' : '🎰 帮我决定！'}}
+    </button>
+    <view class="hint">{{enabledCount}} 个选项参与抽取 · 权重越高越容易被选中</view>
+  </view>
+
+  <!-- 选项编辑器 -->
+  <view class="card">
+    <view class="card-title" bindtap="toggleOptionsPanel">
+      <text>✏️ 选项与权重</text>
+      <text class="card-title-right">{{showOptions ? '收起 ▲' : '展开 ▼'}}</text>
+    </view>
+
+    <block wx:if="{{showOptions}}">
+      <view class="option-row" wx:for="{{viewOptions}}" wx:key="id">
+        <switch checked="{{item.enabled}}" data-id="{{item.id}}" bindchange="toggleOption" color="#f97316" class="option-switch" />
+        <input class="option-label {{item.enabled ? '' : 'option-disabled'}}" value="{{item.label}}" data-id="{{item.id}}" bindblur="editLabel" maxlength="20" />
+        <slider
+          class="option-slider"
+          min="1"
+          max="10"
+          step="1"
+          value="{{item.weight}}"
+          data-id="{{item.id}}"
+          bindchange="changeWeight"
+          activeColor="#f97316"
+          backgroundColor="#e7e5e4"
+          block-size="16"
+          block-color="#ffffff"
+          disabled="{{!item.enabled}}"
+        />
+        <text class="pct {{item.pct >= 20 ? 'pct-hot' : ''}}">{{item.enabled ? item.pct + '%' : '停用'}}</text>
+        <text class="del" data-id="{{item.id}}" bindtap="removeOption">✕</text>
+      </view>
+
+      <view wx:if="{{viewOptions.length === 0}}" class="empty">空空如也，先在下面添加几个选项吧</view>
+
+      <view class="add-row">
+        <input class="add-input" placeholder="添加新选项，例如：轻食沙拉" value="{{newOption}}" bindinput="onNewOptionInput" confirm-type="done" bindconfirm="addOption" maxlength="20" />
+        <button class="add-btn" bindtap="addOption" hover-class="add-btn-hover">＋ 添加</button>
+      </view>
+      <view class="tip">💡 滑块调权重（1-10），权重越高越容易被抽中；开关可临时停用</view>
+      <view class="scene-actions">
+        <text wx:if="{{isBuiltin}}" class="link" bindtap="resetScene">恢复默认选项</text>
+        <text wx:else class="link link-danger" bindtap="deleteScene">删除该场景</text>
+      </view>
+    </block>
+  </view>
+
+  <!-- 历史记录 -->
+  <view class="card">
+    <view class="card-title">
+      <text>📜 决定记录</text>
+      <text wx:if="{{history.length}}" class="card-title-right link" bindtap="clearHistory">清空</text>
+    </view>
+    <view wx:if="{{!history.length}}" class="empty">还没有做过决定，抽一次就会记录在这里</view>
+    <view class="history-item" wx:for="{{history}}" wx:key="id">
+      <view class="history-meta">
+        <text>{{item.sceneIcon}} {{item.sceneName}} · {{item.modeLabel}}</text>
+        <text class="history-time">{{item.timeText}}</text>
+      </view>
+      <view class="history-text">{{item.text}}</view>
+    </view>
+  </view>
+
+  <view class="footer">🍀 如果抽完还想再抽一次，说明你心里其实已经有答案了</view>
+
+  <!-- 自定义场景弹层 -->
+  <view class="modal-mask" wx:if="{{showCreate}}" bindtap="closeCreate">
+    <view class="modal" catchtap="noop">
+      <view class="modal-title">创建自定义场景</view>
+      <input class="modal-input" placeholder="场景名，如：今晚谁洗碗" value="{{createName}}" bindinput="onCreateName" maxlength="12" />
+      <view class="icon-row">
+        <text
+          wx:for="{{createIcons}}"
+          wx:key="*this"
+          data-icon="{{item}}"
+          bindtap="setCreateIcon"
+          class="icon-choice {{createIcon === item ? 'icon-choice-active' : ''}}"
+        >{{item}}</text>
+      </view>
+      <textarea
+        class="modal-textarea"
+        placeholder="每行一个选项，例如：&#10;我洗&#10;TA 洗&#10;石头剪刀布&#10;交给洗碗机"
+        value="{{createOptions}}"
+        bindinput="onCreateOptions"
+        maxlength="500"
+      />
+      <button class="create-btn" bindtap="createScene" hover-class="draw-btn-hover">创建并开始纠结</button>
+    </view>
+  </view>
+
+</view>

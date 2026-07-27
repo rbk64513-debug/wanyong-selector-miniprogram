@@ -1,0 +1,17 @@
+{
+  "description": "万用选择器 - 专治选择困难症",
+  "appid": "touristappid",
+  "compileType": "miniprogram",
+  "libVersion": "latest",
+  "projectname": "wanyong-selector",
+  "setting": {
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "urlCheck": false
+  },
+  "packOptions": {
+    "ignore": []
+  }
+}

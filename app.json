@@ -1,0 +1,14 @@
+{
+  "pages": [
+    "pages/index/index"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#fff7ed",
+    "navigationBarTitleText": "万用选择器",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#fff7ed",
+    "backgroundTextStyle": "light"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

@@ -1,0 +1,11 @@
+page {
+  min-height: 100vh;
+  background: linear-gradient(160deg, #fffbeb 0%, #fff7ed 45%, #fff1f2 100%);
+  color: #44403c;
+  font-size: 28rpx;
+  box-sizing: border-box;
+}
+
+view, text, input, textarea, button, scroll-view, slider, switch {
+  box-sizing: border-box;
+}
